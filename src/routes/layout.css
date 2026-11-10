@@ -1,0 +1,164 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+
+@theme {
+	--font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+	--font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+
+	--color-navy-950: #06172c;
+	--color-navy-900: #0a2540;
+	--color-navy-800: #113553;
+	--color-navy-700: #1a4769;
+	--color-navy-100: #d9e4ee;
+	--color-navy-50: #f1f5f9;
+
+	--color-gold-500: #c6a15b;
+	--color-gold-600: #9a7228;
+	--color-gold-700: #7c5a1d;
+	--color-gold-100: #f3e8d2;
+
+	--color-cream-50: #fbf9f4;
+	--color-cream-100: #f5f1e8;
+	--color-cream-200: #e9e2d4;
+	--color-cream-300: #d9d0be;
+
+	--color-sage-500: #74846f;
+	--color-sage-700: #4f6149;
+	--color-sage-100: #e7ece4;
+
+	--color-ink: #16202b;
+	--color-muted: #586572;
+	--color-line: #e2ddd2;
+
+	--radius-card: 0.875rem;
+
+	--shadow-soft: 0 24px 70px -30px rgb(6 23 44 / 0.35);
+	--shadow-card: 0 1px 2px rgb(6 23 44 / 0.04), 0 16px 40px -28px rgb(6 23 44 / 0.2);
+}
+
+@layer base {
+	html {
+		scroll-behavior: smooth;
+	}
+
+	body {
+		background-color: var(--color-cream-50);
+		color: var(--color-ink);
+		font-family: var(--font-sans);
+		-webkit-font-smoothing: antialiased;
+		text-rendering: optimizeLegibility;
+	}
+
+	h1,
+	h2,
+	h3,
+	h4 {
+		font-family: var(--font-serif);
+		font-weight: 600;
+		letter-spacing: -0.025em;
+		text-wrap: balance;
+	}
+
+	p,
+	li {
+		text-wrap: pretty;
+	}
+
+	::selection {
+		background-color: var(--color-gold-500);
+		color: var(--color-navy-950);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-gold-600);
+		outline-offset: 3px;
+	}
+
+	button:not(:disabled),
+	[role='button']:not([aria-disabled='true']),
+	summary,
+	label:has(> input[type='checkbox']),
+	label:has(> input[type='radio']) {
+		cursor: pointer;
+	}
+
+	button:disabled {
+		cursor: not-allowed;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+}
+
+@layer components {
+	.legal-prose {
+		color: var(--color-muted);
+		font-size: 0.975rem;
+		line-height: 1.8;
+	}
+
+	.legal-prose h2 {
+		margin-top: 2.75rem;
+		scroll-margin-top: 7rem;
+		color: var(--color-navy-900);
+		font-family: var(--font-serif);
+		font-size: 1.65rem;
+		font-weight: 600;
+		line-height: 1.25;
+	}
+
+	.legal-prose h3 {
+		margin-top: 1.75rem;
+		color: var(--color-navy-900);
+		font-size: 1rem;
+		font-weight: 600;
+	}
+
+	.legal-prose p {
+		margin-top: 1rem;
+	}
+
+	.legal-prose ul {
+		margin-top: 1rem;
+		list-style: disc;
+		padding-left: 1.35rem;
+	}
+
+	.legal-prose li {
+		margin-top: 0.45rem;
+	}
+
+	.legal-prose a {
+		color: var(--color-navy-800);
+		text-decoration: underline;
+		text-decoration-color: var(--color-gold-500);
+		text-underline-offset: 3px;
+	}
+
+	.reveal {
+		opacity: 0;
+		transform: translateY(20px);
+		transition:
+			opacity 700ms cubic-bezier(0.2, 0.7, 0.2, 1),
+			transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+		transition-delay: var(--reveal-delay, 0ms);
+	}
+
+	.reveal.is-visible {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	.reveal {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+}
