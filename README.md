@@ -198,7 +198,8 @@ Admin:
 ## Admin console
 
 - A separate admin shell shares the BMU navy, cream, and gold visual system with denser tables and its own navigation. The shell has Overview, Identity verification, Deposits, Transfers, Members, Contact details, and Deposit settings.
-- The overview shows pending counts and totals, plus the latest reviewed items across all three queues.
+- The overview leads with the member directory total and its verified, pending KYC, and administrator breakdown. Pending approval counts sit beside it, followed by the queue cards and recently reviewed decisions.
+- Member management is placed before the approvals queues in the admin navigation.
 - Each queue has Pending and Reviewed tabs, search, pagination, responsive tables, and a detail page.
 - KYC review shows every submitted field, the full State Security Number, signed document previews, and a Download all ZIP. Documents are served through five-minute signed URLs from private storage.
 - Deposit review shows the amount, method, network, crypto conversion details, member balances, and the payment proof with preview and download links.
@@ -219,7 +220,18 @@ Admin:
 - Admins can grant or remove admin console access for another account. Self role changes are blocked.
 - Admins can reset a member's transaction PIN. The PIN is cleared and the member creates a new one at their next sign-in.
 - Admins can send a password reset email. The member follows the link to `/account/reset-password`, sets a new password, and signs in again. Passwords are never visible to staff.
-- Member management uses admin-checked database functions. There are no balance adjustments or account deletions in this slice.
+- Member management uses admin-checked database functions. There are no account deletions in this slice.
+
+## Admin ledger controls
+
+- The member detail page has guided ledger actions that open a modal instead of exposing a long inline form.
+- Post transaction walks through type, details, and review. The custom dropdown selects a credit or debit deposit, adjustment, interest, payment, or fee.
+- Set available balance walks through the target balance, reason, and review. The difference is posted as a completed adjustment.
+- Setting the same balance twice posts nothing and reports that no change was needed.
+- Manual entries are completed immediately, show the description and category to the member, and appear in the member's transaction history.
+- Every manual entry stores the admin reviewer, a timestamp, an optional internal note, and audit metadata. Balance overrides also store the previous and target balances.
+- Existing transactions remain immutable. There are no edit or delete controls for ledger entries.
+- The database functions are `public.admin_post_member_transaction` and `public.admin_set_member_balance`.
 
 ## Deposit settings and rates
 
@@ -338,7 +350,7 @@ static/
 
 Login, registration, PIN verification, session handling, the dashboard shell, profile settings, password changes, PIN changes, sign out, the checking account ledger, pending deposits, pending transfers, proof uploads, saved beneficiaries, identity verification, the transactions table, the admin approvals console, member management, and deposit settings are backed by Supabase. Account numbers are generated and protected in Postgres. PINs are hashed with bcrypt and never stored in user metadata.
 
-The deposit and transfer amounts, methods, review flows, holds, and settlements are stored as database records. KYC applications and document paths are stored in Postgres and the private KYC bucket. Admin reviews use authenticated database functions with reviewer audit fields. Member contact edits, role changes, PIN resets, site contact details, deposit settings, and custom deposit QR codes use admin-checked database functions. Password resets are sent through Supabase Auth, and the member sets the new password on a dedicated page.
+The deposit and transfer amounts, methods, review flows, holds, and settlements are stored as database records. KYC applications and document paths are stored in Postgres and the private KYC bucket. Admin reviews use authenticated database functions with reviewer audit fields. Member contact edits, role changes, PIN resets, manual ledger transactions, balance overrides, site contact details, deposit settings, and custom deposit QR codes use admin-checked database functions. Password resets are sent through Supabase Auth, and the member sets the new password on a dedicated page.
 
 Live crypto rates come from the CoinGecko public API and are cached for one minute. If the provider is unavailable, the admin-managed fallback rates are used. No ACH, SWIFT, or blockchain transfer is performed.
 

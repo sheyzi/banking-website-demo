@@ -19,8 +19,8 @@
 
 		if (path === '/admin') {
 			return {
-				title: 'Approvals overview',
-				subtitle: 'Everything waiting on a banker decision'
+				title: 'Operations overview',
+				subtitle: 'Members first, then approvals'
 			};
 		}
 

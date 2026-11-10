@@ -75,7 +75,15 @@ export interface TransferMetadata {
 	memo?: string;
 }
 
-export type TransactionMetadata = DepositMetadata & TransferMetadata;
+export interface AdminTransactionMetadata {
+	admin_posted?: boolean;
+	admin_balance_override?: boolean;
+	previous_available_cents?: number;
+	target_available_cents?: number;
+	posted_by?: string;
+}
+
+export type TransactionMetadata = DepositMetadata & TransferMetadata & AdminTransactionMetadata;
 
 export interface LedgerTransaction {
 	id: string;

@@ -82,8 +82,8 @@
 </script>
 
 <Seo
-	title="Approvals Overview | BMU Admin"
-	description="Review KYC applications, deposits, and transfers waiting for approval."
+	title="Operations Overview | BMU Admin"
+	description="Manage members and review KYC applications, deposits, and transfers."
 	noindex
 />
 
@@ -93,10 +93,10 @@
 			<p class="text-[0.62rem] font-semibold tracking-[0.14em] text-gold-700 uppercase">
 				{firstName}'s desk
 			</p>
-			<h1 class="mt-1 text-2xl text-navy-900 sm:text-3xl">Approvals at a glance</h1>
+			<h1 class="mt-1 text-2xl text-navy-900 sm:text-3xl">Members and approvals</h1>
 			<p class="mt-1 max-w-2xl text-sm leading-6 text-muted">
-				Identity checks, incoming deposits, and outgoing transfers all wait here for a banker
-				decision.
+				Start with the member directory. Identity checks, deposits, and transfers sit right behind
+				it.
 			</p>
 		</div>
 		<span
@@ -107,53 +107,131 @@
 		</span>
 	</div>
 
-	{#if pendingTotal > 0}
-		<div
-			class="mt-5 flex flex-col gap-3 rounded-card border border-gold-500/35 bg-gold-100/55 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+	<section class="mt-5 grid gap-3 lg:grid-cols-[1.35fr_1fr]">
+		<a
+			href={resolve('admin/members')}
+			class="group relative overflow-hidden rounded-card bg-navy-950 p-5 text-cream-50 shadow-soft transition hover:-translate-y-0.5 sm:p-6"
 		>
-			<div class="flex items-start gap-3">
-				<span
-					class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gold-500 text-navy-950"
-				>
-					<Icon name="clock" size={18} />
-				</span>
+			<div
+				class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_88%_12%,rgba(198,161,91,0.22),transparent_42%)]"
+			></div>
+			<div class="relative flex items-start justify-between gap-4">
 				<div>
-					<p class="text-sm font-semibold text-navy-900">
-						{pendingTotal}
-						{pendingTotal === 1 ? 'item needs' : 'items need'} a decision
+					<span
+						class="inline-flex items-center gap-1.5 rounded-full border border-gold-500/35 bg-gold-500/10 px-2.5 py-1 text-[0.58rem] font-semibold tracking-[0.12em] text-gold-500 uppercase"
+					>
+						<span class="h-1 w-1 rounded-full bg-gold-500"></span>
+						Member directory
+					</span>
+					<p class="mt-5 font-serif text-4xl leading-none text-cream-50 sm:text-5xl">
+						{data.memberStats.total}
 					</p>
-					<p class="mt-0.5 text-xs leading-5 text-muted">
-						Clear the queues below. Each decision updates the member immediately and is recorded in
-						the audit trail.
+					<p class="mt-1.5 text-sm text-cream-100/60">
+						{data.memberStats.total === 1 ? 'Total account' : 'Total accounts'}
 					</p>
 				</div>
+				<span
+					class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-cream-50/10 text-gold-500 transition group-hover:bg-gold-500 group-hover:text-navy-950"
+				>
+					<Icon name="users" size={24} />
+				</span>
 			</div>
+
+			<div class="relative mt-5 grid grid-cols-3 gap-3 border-t border-cream-50/10 pt-4">
+				<div>
+					<p class="text-[0.58rem] font-semibold tracking-[0.1em] text-cream-100/45 uppercase">
+						Verified
+					</p>
+					<p class="mt-1 text-lg font-semibold text-cream-50">{data.memberStats.verified}</p>
+				</div>
+				<div>
+					<p class="text-[0.58rem] font-semibold tracking-[0.1em] text-cream-100/45 uppercase">
+						Pending KYC
+					</p>
+					<p class="mt-1 text-lg font-semibold text-cream-50">{data.memberStats.pending}</p>
+				</div>
+				<div>
+					<p class="text-[0.58rem] font-semibold tracking-[0.1em] text-cream-100/45 uppercase">
+						Admins
+					</p>
+					<p class="mt-1 text-lg font-semibold text-cream-50">{data.memberStats.admins}</p>
+				</div>
+			</div>
+
+			<span
+				class="relative mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-gold-500 transition group-hover:text-cream-50"
+			>
+				Manage members
+				<Icon name="arrow-right" size={13} />
+			</span>
+		</a>
+
+		<div class="rounded-card border border-line bg-cream-50 p-5 shadow-card">
+			<div class="flex items-start justify-between gap-3">
+				<div class="flex items-start gap-3">
+					<span
+						class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {pendingTotal > 0
+							? 'bg-gold-100 text-gold-700'
+							: 'bg-sage-100 text-sage-700'}"
+					>
+						<Icon name={pendingTotal > 0 ? 'clock' : 'check-circle'} size={18} />
+					</span>
+					<div>
+						<p class="text-[0.62rem] font-semibold tracking-[0.12em] text-muted uppercase">
+							Pending approvals
+						</p>
+						<p class="mt-1 font-serif text-2xl text-navy-900">{pendingTotal}</p>
+					</div>
+				</div>
+				<span
+					class="rounded-full px-2 py-0.5 text-[0.58rem] font-semibold tracking-[0.06em] uppercase {pendingTotal >
+					0
+						? 'bg-gold-100 text-gold-700'
+						: 'bg-sage-100 text-sage-700'}"
+				>
+					{pendingTotal > 0 ? 'Needs review' : 'All clear'}
+				</span>
+			</div>
+
+			<div class="mt-4 space-y-2">
+				<a
+					href={resolve('admin/kyc')}
+					class="flex items-center justify-between gap-3 rounded-lg bg-cream-100/70 px-3 py-2 text-xs font-medium text-navy-900 transition hover:bg-cream-100"
+				>
+					<span>Identity verification</span>
+					<span class="rounded-full bg-cream-50 px-2 py-0.5 font-semibold text-muted">
+						{data.counts.pending_kyc_count}
+					</span>
+				</a>
+				<a
+					href={resolve('admin/deposits')}
+					class="flex items-center justify-between gap-3 rounded-lg bg-cream-100/70 px-3 py-2 text-xs font-medium text-navy-900 transition hover:bg-cream-100"
+				>
+					<span>Deposits</span>
+					<span class="rounded-full bg-cream-50 px-2 py-0.5 font-semibold text-muted">
+						{data.counts.pending_deposit_count}
+					</span>
+				</a>
+				<a
+					href={resolve('admin/transfers')}
+					class="flex items-center justify-between gap-3 rounded-lg bg-cream-100/70 px-3 py-2 text-xs font-medium text-navy-900 transition hover:bg-cream-100"
+				>
+					<span>Transfers</span>
+					<span class="rounded-full bg-cream-50 px-2 py-0.5 font-semibold text-muted">
+						{data.counts.pending_transfer_count}
+					</span>
+				</a>
+			</div>
+
 			<a
 				href="#queues"
-				class="inline-flex w-fit items-center gap-1.5 rounded-lg bg-navy-900 px-4 py-2 text-sm font-semibold text-cream-50 transition hover:bg-navy-800"
+				class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-gold-700 transition hover:text-navy-900"
 			>
-				Go to queues
-				<Icon name="arrow-right" size={14} />
+				View approval queues
+				<Icon name="arrow-right" size={12} />
 			</a>
 		</div>
-	{:else}
-		<div
-			class="mt-5 flex items-start gap-3 rounded-card border border-sage-500/25 bg-sage-100/70 p-4 sm:p-5"
-		>
-			<span
-				class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sage-500/15 text-sage-700"
-			>
-				<Icon name="check-circle" size={19} />
-			</span>
-			<div>
-				<p class="text-sm font-semibold text-navy-900">All caught up</p>
-				<p class="mt-0.5 text-xs leading-5 text-muted">
-					There are no pending KYC applications, deposits, or transfers. New items will appear here
-					as members submit them.
-				</p>
-			</div>
-		</div>
-	{/if}
+	</section>
 
 	<section id="queues" class="mt-5 scroll-mt-24">
 		<!-- eslint-disable svelte/no-navigation-without-resolve -->

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import AdminLedgerModal from '#lib/components/admin/AdminLedgerModal.svelte';
 	import AdminMemberSnapshot from '#lib/components/admin/AdminMemberSnapshot.svelte';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
@@ -26,6 +27,8 @@
 			.join('')
 			.toUpperCase()
 	);
+	const currentAvailable = $derived(data.summary?.available_cents ?? 0);
+	let ledgerAction = $state<'transaction' | 'balance' | null>(null);
 
 	function confirmAction(message: string) {
 		return (event: SubmitEvent) => {
@@ -136,6 +139,70 @@
 						<AdminMemberSnapshot summary={data.summary} />
 					{/if}
 				</div>
+			</section>
+
+			<section class="rounded-card border border-line bg-cream-50 p-4 shadow-card sm:p-5">
+				<div class="flex items-start justify-between gap-3">
+					<div>
+						<h2 class="text-lg text-navy-900">Ledger actions</h2>
+						<p class="mt-0.5 text-xs leading-5 text-muted">
+							Post a manual transaction or set the available balance. Every change is completed
+							immediately and records your admin account.
+						</p>
+					</div>
+					<Icon name="receipt" size={18} class="text-gold-600" />
+				</div>
+
+				<div class="mt-4 grid gap-3 sm:grid-cols-2">
+					<button
+						type="button"
+						class="group flex cursor-pointer flex-col items-start rounded-xl border border-line bg-cream-100/40 p-4 text-left transition hover:border-gold-500/50 hover:bg-cream-100"
+						onclick={() => (ledgerAction = 'transaction')}
+					>
+						<span
+							class="flex h-9 w-9 items-center justify-center rounded-lg bg-navy-900 text-gold-500"
+						>
+							<Icon name="receipt" size={17} />
+						</span>
+						<span class="mt-3 text-sm font-semibold text-navy-900">Post a transaction</span>
+						<span class="mt-1 text-xs leading-5 text-muted">
+							Add or remove funds as a deposit, adjustment, interest, payment, or fee.
+						</span>
+						<span
+							class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-gold-700 transition group-hover:text-navy-900"
+						>
+							Open guided form
+							<Icon name="arrow-right" size={12} />
+						</span>
+					</button>
+
+					<button
+						type="button"
+						class="group flex cursor-pointer flex-col items-start rounded-xl border border-line bg-cream-100/40 p-4 text-left transition hover:border-gold-500/50 hover:bg-cream-100"
+						onclick={() => (ledgerAction = 'balance')}
+					>
+						<span
+							class="flex h-9 w-9 items-center justify-center rounded-lg bg-navy-900 text-gold-500"
+						>
+							<Icon name="wallet" size={17} />
+						</span>
+						<span class="mt-3 text-sm font-semibold text-navy-900">Set available balance</span>
+						<span class="mt-1 text-xs leading-5 text-muted">
+							Set an exact balance. The difference posts as an audited adjustment.
+						</span>
+						<span
+							class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-gold-700 transition group-hover:text-navy-900"
+						>
+							Current: {formatCents(currentAvailable)}
+							<Icon name="arrow-right" size={12} />
+						</span>
+					</button>
+				</div>
+
+				<p class="mt-4 text-[0.68rem] leading-5 text-muted">
+					Existing transactions stay immutable. Manual entries and balance overrides keep the
+					previous balance, target balance, and reviewer in their audit metadata.
+				</p>
 			</section>
 
 			<section class="rounded-card border border-line bg-cream-50 p-4 shadow-card sm:p-5">
@@ -282,7 +349,19 @@
 										<span>{formatDateTime(transaction.created_at)}</span>
 										<span aria-hidden="true">·</span>
 										<span class="font-mono">{transaction.reference}</span>
+										{#if transaction.metadata.admin_posted}
+											<span
+												class="rounded-full bg-gold-100 px-1.5 py-0.5 text-[0.55rem] font-semibold tracking-[0.06em] text-gold-700 uppercase"
+											>
+												Admin posted
+											</span>
+										{/if}
 									</p>
+									{#if transaction.review_note}
+										<p class="mt-1 text-[0.68rem] leading-5 text-muted">
+											Internal note: {transaction.review_note}
+										</p>
+									{/if}
 								</div>
 								<div class="shrink-0 text-right">
 									<p
@@ -503,4 +582,12 @@
 			</section>
 		</aside>
 	</div>
+
+	{#if ledgerAction}
+		<AdminLedgerModal
+			mode={ledgerAction}
+			availableCents={currentAvailable}
+			onclose={() => (ledgerAction = null)}
+		/>
+	{/if}
 </div>

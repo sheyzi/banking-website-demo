@@ -41,9 +41,15 @@
 
 	const sections: NavSection[] = [
 		{
-			label: 'Approvals',
+			label: 'Workspace',
 			items: [
 				{ label: 'Overview', href: 'admin', icon: 'layout-dashboard', badge: 'pending_kyc_count' },
+				{ label: 'Members', href: 'admin/members', icon: 'users' }
+			]
+		},
+		{
+			label: 'Approvals',
+			items: [
 				{
 					label: 'Identity verification',
 					href: 'admin/kyc',
@@ -67,7 +73,6 @@
 		{
 			label: 'Administration',
 			items: [
-				{ label: 'Members', href: 'admin/members', icon: 'users' },
 				{ label: 'Contact details', href: 'admin/settings/contact', icon: 'mail' },
 				{ label: 'Deposit settings', href: 'admin/settings', icon: 'settings' }
 			]

@@ -26,10 +26,10 @@
 
 	const tabs: Tab[] = [
 		{ label: 'Overview', href: 'admin', icon: 'layout-dashboard', badge: 'pending_kyc_count' },
+		{ label: 'Members', href: 'admin/members', icon: 'users' },
 		{ label: 'KYC', href: 'admin/kyc', icon: 'shield-check', badge: 'pending_kyc_count' },
 		{ label: 'Deposits', href: 'admin/deposits', icon: 'download', badge: 'pending_deposit_count' },
-		{ label: 'Transfers', href: 'admin/transfers', icon: 'send', badge: 'pending_transfer_count' },
-		{ label: 'Members', href: 'admin/members', icon: 'users' }
+		{ label: 'Transfers', href: 'admin/transfers', icon: 'send', badge: 'pending_transfer_count' }
 	];
 
 	function countFor(tab: Tab) {
