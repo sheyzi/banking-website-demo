@@ -12,6 +12,20 @@
 
 	const settings = $derived(data.settings);
 	const rates = $derived(data.rates);
+	const qrWallets = $derived([
+		{
+			kind: 'usdt' as const,
+			label: 'USDT',
+			qr: data.qr.usdt,
+			custom: Boolean(settings.usdt_qr_path)
+		},
+		{
+			kind: 'bitcoin' as const,
+			label: 'Bitcoin',
+			qr: data.qr.bitcoin,
+			custom: Boolean(settings.bitcoin_qr_path)
+		}
+	]);
 
 	function rateValue(cents: number) {
 		return (cents / 100).toFixed(2);
@@ -372,4 +386,113 @@
 			<Button type="submit" variant="primary" size="md">Save Deposit Settings</Button>
 		</div>
 	</form>
+
+	<section class="mt-4 rounded-card border border-line bg-cream-50 p-4 shadow-card sm:p-5">
+		<div class="flex items-center justify-between gap-3">
+			<div>
+				<h2 class="text-lg text-navy-900">Deposit QR codes</h2>
+				<p class="mt-0.5 text-xs text-muted">
+					Upload a custom QR code for each wallet, or let BMU generate one from the wallet address.
+					A custom QR replaces the generated code until it is removed.
+				</p>
+			</div>
+			<Icon name="upload" size={18} class="text-gold-600" />
+		</div>
+
+		<div class="mt-4 grid gap-4 lg:grid-cols-2">
+			{#each qrWallets as wallet (wallet.kind)}
+				<div class="rounded-xl border border-line bg-cream-100/40 p-4">
+					<div class="flex items-start justify-between gap-3">
+						<div>
+							<h3 class="text-sm font-semibold text-navy-900">{wallet.label} QR</h3>
+							<p class="mt-0.5 text-[0.68rem] text-muted">
+								{wallet.custom
+									? 'Using a custom uploaded QR code.'
+									: 'Generated automatically from the wallet address.'}
+							</p>
+						</div>
+						<span
+							class="shrink-0 rounded-full px-2 py-0.5 text-[0.55rem] font-semibold tracking-[0.06em] uppercase {wallet.custom
+								? 'bg-sage-100 text-sage-700'
+								: 'bg-cream-200 text-muted'}"
+						>
+							{wallet.custom ? 'Custom' : 'Auto'}
+						</span>
+					</div>
+
+					<div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start">
+						{#if wallet.qr}
+							<div class="shrink-0 rounded-xl border border-line bg-cream-50 p-2">
+								<img
+									src={wallet.qr}
+									alt={`${wallet.label} deposit QR code`}
+									width="128"
+									height="128"
+									class="h-32 w-32"
+								/>
+							</div>
+						{:else}
+							<div
+								class="flex h-32 w-32 shrink-0 items-center justify-center rounded-xl border border-dashed border-line bg-cream-50 text-muted"
+							>
+								<Icon name="file-text" size={22} />
+							</div>
+						{/if}
+
+						<div class="min-w-0 flex-1 space-y-3">
+							<form
+								method="POST"
+								action="?/uploadQr"
+								enctype="multipart/form-data"
+								class="space-y-2"
+							>
+								<input type="hidden" name="kind" value={wallet.kind} />
+								<label
+									for={`${wallet.kind}-qr-file`}
+									class="block text-xs font-semibold text-navy-900"
+								>
+									{wallet.custom ? 'Replace QR image' : 'Upload QR image'}
+								</label>
+								<input
+									id={`${wallet.kind}-qr-file`}
+									name="qr"
+									type="file"
+									accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+									class="block w-full cursor-pointer text-xs text-muted file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-navy-900 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-cream-50"
+									required
+								/>
+								<p class="text-[0.62rem] text-muted">PNG, JPG, or WebP up to 2 MB.</p>
+								<Button type="submit" variant="outline-dark" size="sm">
+									<Icon name="upload" size={13} />
+									{wallet.custom ? 'Replace QR' : 'Upload QR'}
+								</Button>
+							</form>
+
+							{#if wallet.custom}
+								<form
+									method="POST"
+									action="?/removeQr"
+									class="border-t border-line pt-3"
+									onsubmit={(event) => {
+										if (!window.confirm('Remove this custom QR code and use the generated one?')) {
+											event.preventDefault();
+										}
+									}}
+								>
+									<input type="hidden" name="kind" value={wallet.kind} />
+									<button
+										type="submit"
+										class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-red-700 transition hover:text-red-800"
+									>
+										<Icon name="trash-2" size={13} />
+										Remove custom QR
+									</button>
+								</form>
+							{/if}
+						</div>
+					</div>
+				</div>
+			{/each}
+		</div>
+	</section>
 </div>

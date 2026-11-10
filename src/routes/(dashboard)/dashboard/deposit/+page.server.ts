@@ -1,34 +1,11 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import QRCode from 'qrcode';
 import { depositLimits } from '#lib/data/deposit';
+import { resolveDepositQr } from '#lib/server/deposit-qr';
 import { getDepositSettings, getEffectiveDepositRates } from '#lib/server/deposit-settings';
 import { getAccountSummary } from '#lib/server/ledger';
 import type { Actions, PageServerLoad } from './$types';
 import type { LedgerTransaction } from '#lib/types';
 import { parseAmountToCents } from '#lib/utils/money';
-
-const qrCache = new Map<string, string>();
-
-async function getWalletQr(address: string) {
-	const cached = qrCache.get(address);
-
-	if (cached !== undefined) return cached;
-
-	try {
-		const qr = await QRCode.toDataURL(address, {
-			errorCorrectionLevel: 'M',
-			margin: 1,
-			width: 240,
-			color: { dark: '#0b1f3a', light: '#fffaf0' }
-		});
-
-		qrCache.set(address, qr);
-		return qr;
-	} catch {
-		qrCache.set(address, '');
-		return '';
-	}
-}
 
 export const load: PageServerLoad = async ({ parent, locals: { supabase } }) => {
 	const { user, profile } = await parent();
@@ -64,8 +41,8 @@ export const load: PageServerLoad = async ({ parent, locals: { supabase } }) => 
 	const settings = settingsResult.settings;
 	const [rates, usdtQr, bitcoinQr] = await Promise.all([
 		getEffectiveDepositRates(settings),
-		getWalletQr(settings.usdt_address),
-		getWalletQr(settings.bitcoin_address)
+		resolveDepositQr(supabase, settings.usdt_address, settings.usdt_qr_path),
+		resolveDepositQr(supabase, settings.bitcoin_address, settings.bitcoin_qr_path)
 	]);
 
 	const summary = summaryResult.summary;

@@ -14,6 +14,8 @@ export const fallbackDepositSettings: DepositSettings = {
 	bitcoin_address: 'bc1q7x9k2m4n8p3r5t6v0w2y4z6a8c0e2g4h6j8k7l',
 	bitcoin_network: 'Bitcoin',
 	bitcoin_rate_cents: 10000000,
+	usdt_qr_path: null,
+	bitcoin_qr_path: null,
 	use_live_rates: true,
 	updated_at: new Date(0).toISOString(),
 	updated_by: null

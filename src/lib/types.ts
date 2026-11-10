@@ -185,6 +185,8 @@ export interface DepositSettings {
 	bitcoin_address: string;
 	bitcoin_network: string;
 	bitcoin_rate_cents: number;
+	usdt_qr_path: string | null;
+	bitcoin_qr_path: string | null;
 	use_live_rates: boolean;
 	updated_at: string;
 	updated_by: string | null;

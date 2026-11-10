@@ -227,6 +227,7 @@ Admin:
 - Admins can change the bank name, optional account holder override, routing number, optional shared account number, and transfer instructions.
 - If the account holder or shared account number is blank, the member's own name and BMU account number are used.
 - Admins can change the USDT and Bitcoin wallet addresses, network labels, and fallback conversion rates.
+- Admins can upload a custom QR code for each wallet, or remove it to return to the auto-generated QR code. Custom QR images accept PNG, JPG, or WebP up to 2 MB and are stored in the public `deposit-qr` bucket.
 - Live USDT and Bitcoin USD rates come from CoinGecko. The provider response is cached for one minute.
 - If live rates are enabled but the provider cannot be reached, the saved fallback rates are used automatically. Admins can also turn live pricing off.
 - Crypto deposits store the rate used when the deposit was submitted, so later rate changes do not alter pending deposits.
@@ -252,7 +253,7 @@ Admin:
 - Payment proof is required for every method. Files are stored in the private `deposit-proofs` Supabase Storage bucket, and the path and file name are saved on the transaction.
 - Deposits stay pending until an admin approves or rejects them in `/admin/deposits`. Rejected deposits show the admin review note on the member transaction.
 - The transactions page supports search, type and status filters, date range, sorting, pagination, and CSV export of matching rows.
-- Crypto addresses are display-only and are not controlled by BMU. USDT and Bitcoin rates use live market pricing by default, with admin-managed fallback rates. Do not send cryptocurrency to the displayed addresses.
+- Crypto addresses are display-only and are not controlled by BMU. USDT and Bitcoin rates use live market pricing by default, with admin-managed fallback rates. Deposit QR codes are generated automatically from the wallet address unless an admin uploads a custom QR code. Do not send cryptocurrency to the displayed addresses.
 
 ## Identity verification
 
@@ -337,7 +338,7 @@ static/
 
 Login, registration, PIN verification, session handling, the dashboard shell, profile settings, password changes, PIN changes, sign out, the checking account ledger, pending deposits, pending transfers, proof uploads, saved beneficiaries, identity verification, the transactions table, the admin approvals console, member management, and deposit settings are backed by Supabase. Account numbers are generated and protected in Postgres. PINs are hashed with bcrypt and never stored in user metadata.
 
-The deposit and transfer amounts, methods, review flows, holds, and settlements are stored as database records. KYC applications and document paths are stored in Postgres and the private KYC bucket. Admin reviews use authenticated database functions with reviewer audit fields. Member contact edits, role changes, PIN resets, site contact details, and deposit settings use admin-checked database functions. Password resets are sent through Supabase Auth, and the member sets the new password on a dedicated page.
+The deposit and transfer amounts, methods, review flows, holds, and settlements are stored as database records. KYC applications and document paths are stored in Postgres and the private KYC bucket. Admin reviews use authenticated database functions with reviewer audit fields. Member contact edits, role changes, PIN resets, site contact details, deposit settings, and custom deposit QR codes use admin-checked database functions. Password resets are sent through Supabase Auth, and the member sets the new password on a dedicated page.
 
 Live crypto rates come from the CoinGecko public API and are cached for one minute. If the provider is unavailable, the admin-managed fallback rates are used. No ACH, SWIFT, or blockchain transfer is performed.
 
