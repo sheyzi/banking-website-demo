@@ -1,12 +1,20 @@
 import { createClient } from '@supabase/supabase-js';
 import { localEnv } from './local-env.mjs';
 
-const env = localEnv();
+const env =
+	process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
+		? {
+				API_URL: process.env.SUPABASE_URL,
+				SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY
+			}
+		: localEnv();
 const url = env.API_URL;
 const serviceRoleKey = env.SERVICE_ROLE_KEY;
 
 if (!url || !serviceRoleKey) {
-	console.error('Could not read the local Supabase URL or service role key.');
+	console.error(
+		'Could not read the Supabase URL or service role key. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY for a hosted project.'
+	);
 	process.exit(1);
 }
 
@@ -92,6 +100,6 @@ if (profileError) {
 }
 
 console.log('');
-console.log('Local BMU admin credentials');
+console.log('BMU admin credentials');
 console.log(`Email: ${email}`);
 console.log(`Password: ${password}`);
