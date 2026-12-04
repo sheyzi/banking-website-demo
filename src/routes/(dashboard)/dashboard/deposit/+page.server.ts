@@ -8,7 +8,7 @@ import type { LedgerTransaction } from '#lib/types';
 import { parseAmountToCents } from '#lib/utils/money';
 
 export const load: PageServerLoad = async ({ parent, locals: { supabase } }) => {
-	const { user, profile } = await parent();
+	const { user, profile, kyc } = await parent();
 
 	if (!user) {
 		redirect(303, '/login');
@@ -47,10 +47,12 @@ export const load: PageServerLoad = async ({ parent, locals: { supabase } }) => 
 
 	const summary = summaryResult.summary;
 	const accountNumber = settings.account_number || profile?.account_number || '';
+	const limits = kyc.status === 'approved' ? depositLimits.verified : depositLimits.unverified;
 
 	return {
 		summary,
-		remainingCents: Math.max(0, depositLimits.dailyCents - summary.daily_deposit_cents),
+		limits,
+		remainingCents: Math.max(0, limits.dailyCents - summary.daily_deposit_cents),
 		recentDeposits: (depositsResult.data ?? []) as LedgerTransaction[],
 		bank: {
 			bankName: settings.bank_name,
@@ -87,11 +89,11 @@ export const load: PageServerLoad = async ({ parent, locals: { supabase } }) => 
 
 function friendlyError(message: string) {
 	if (message.includes('Deposit amount must be between')) {
-		return 'Enter an amount between $10.00 and $10,000.00.';
+		return message;
 	}
 
 	if (message.includes('daily deposit limit')) {
-		return 'This deposit would exceed your $25,000.00 daily deposit limit. Pending deposits count toward the limit.';
+		return message;
 	}
 
 	if (message.includes('Upload a payment proof')) {

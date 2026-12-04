@@ -10,9 +10,11 @@
 	import Button from '#lib/components/ui/Button.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import StatusBadge from '#lib/components/ui/StatusBadge.svelte';
-	import { dashboardStats, quickActions } from '#lib/data/dashboard';
+	import { quickActions } from '#lib/data/dashboard';
+	import { depositLimits } from '#lib/data/deposit';
 	import { site } from '#lib/data/site';
-	import { formatCents, formatCurrency, formatShortDate, getInitials } from '#lib/utils/format';
+	import { transferLimits } from '#lib/data/transfers';
+	import { formatCents, formatShortDate, getInitials } from '#lib/utils/format';
 	import { maskIdentifier } from '#lib/utils/transfers';
 	import { transactionIcon } from '#lib/utils/transactions';
 	import type { PageProps } from './$types';
@@ -36,6 +38,10 @@
 				: data.kyc.status === 'pending'
 					? 'Verification pending'
 					: 'Fix verification'
+	);
+	const kycApproved = $derived(data.kyc.status === 'approved');
+	const depositDailyLimitCents = $derived(
+		kycApproved ? depositLimits.verified.dailyCents : depositLimits.unverified.dailyCents
 	);
 
 	const netCents = $derived(data.summary.money_in_cents - data.summary.money_out_cents);
@@ -477,7 +483,7 @@
 							<p class="mt-0.5 text-[0.7rem] text-muted">Available today</p>
 						</div>
 						<p class="text-sm font-semibold text-navy-900">
-							{formatCurrency(dashboardStats.dailyDepositLimit)}
+							{formatCents(depositDailyLimitCents)}
 						</p>
 					</div>
 					<div
@@ -488,7 +494,11 @@
 							<p class="mt-0.5 text-[0.7rem] text-muted">Available today</p>
 						</div>
 						<p class="text-sm font-semibold text-navy-900">
-							{formatCurrency(dashboardStats.dailyTransferLimit)}
+							{#if kycApproved}
+								{formatCents(transferLimits.dailyCents)}
+							{:else}
+								Verify to unlock
+							{/if}
 						</p>
 					</div>
 					<div

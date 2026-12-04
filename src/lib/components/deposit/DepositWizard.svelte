@@ -30,12 +30,14 @@
 		profile: Profile | null;
 		summary: AccountSummary;
 		remainingCents: number;
+		limits: { maxCents: number; dailyCents: number };
 		bank: DepositBankDetails;
 		wallets: { usdt: DepositWallet; bitcoin: DepositWallet };
 		onreceipt: (deposit: LedgerTransaction) => void;
 	}
 
-	let { userId, profile, summary, remainingCents, bank, wallets, onreceipt }: Props = $props();
+	let { userId, profile, summary, remainingCents, limits, bank, wallets, onreceipt }: Props =
+		$props();
 
 	let step = $state<1 | 2>(1);
 	let method = $state<DepositMethod>('bank_transfer');
@@ -75,8 +77,8 @@
 			return false;
 		}
 
-		if (amountCents > depositLimits.maxCents) {
-			amountError = 'The maximum deposit is $10,000.00.';
+		if (amountCents > limits.maxCents) {
+			amountError = `The maximum deposit is ${formatCents(limits.maxCents)}.`;
 			return false;
 		}
 
@@ -271,7 +273,7 @@
 						for="deposit-amount"
 						required
 						error={amountError}
-						hint="Minimum $10.00, maximum $10,000.00 per deposit."
+						hint={`Minimum $10.00, maximum ${formatCents(limits.maxCents)} per deposit.`}
 					>
 						<div class="relative">
 							<span
@@ -322,7 +324,7 @@
 						<span>
 							Daily limit remaining:
 							<strong class="text-navy-900">{formatCents(remainingCents)}</strong>
-							of {formatCents(depositLimits.dailyCents)}
+							of {formatCents(limits.dailyCents)}
 						</span>
 						<span>Pending deposits count toward the limit.</span>
 					</div>

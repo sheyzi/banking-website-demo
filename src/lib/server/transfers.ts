@@ -11,6 +11,7 @@ import type {
 	LedgerTransaction,
 	TransferDraft
 } from '#lib/types';
+import { formatCents } from '#lib/utils/format';
 import { parseAmountToCents } from '#lib/utils/money';
 import {
 	beneficiaryFieldErrors,
@@ -339,7 +340,11 @@ function friendlyTransferError(message: string) {
 	}
 
 	if (message.includes('daily transfer limit')) {
-		return 'This transfer would exceed your $25,000.00 daily transfer limit.';
+		return `This transfer would exceed your ${formatCents(transferLimits.dailyCents)} daily transfer limit.`;
+	}
+
+	if (message.includes('cannot exceed')) {
+		return `A single transfer cannot exceed ${formatCents(transferLimits.maxCents)}.`;
 	}
 
 	if (message.includes('at least $10.00')) {

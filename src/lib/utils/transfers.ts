@@ -16,7 +16,10 @@ export function maxTransferAmountCents(
 	scope: BeneficiaryScope
 ) {
 	const feeCents = transferFeeCents(scope);
-	return Math.max(0, Math.min(availableCents, dailyRemainingCents) - feeCents);
+	return Math.max(
+		0,
+		Math.min(availableCents - feeCents, dailyRemainingCents - feeCents, transferLimits.maxCents)
+	);
 }
 
 export function normalizeIdentifier(value: string) {

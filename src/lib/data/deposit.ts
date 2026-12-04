@@ -2,8 +2,14 @@ import type { DepositMethod } from '#lib/types';
 
 export const depositLimits = {
 	minCents: 1000,
-	maxCents: 1000000,
-	dailyCents: 2500000
+	unverified: {
+		maxCents: 1000000, // $10,000 per deposit
+		dailyCents: 2500000 // $25,000 daily
+	},
+	verified: {
+		maxCents: 10000000, // $100,000 per deposit
+		dailyCents: 25000000 // $250,000 daily
+	}
 } as const;
 
 export const quickAmounts = [100, 500, 1000, 5000, 10000] as const;

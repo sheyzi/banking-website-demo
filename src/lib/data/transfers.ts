@@ -3,7 +3,8 @@ import type { BeneficiaryAccountType, BeneficiaryScope } from '#lib/types';
 
 export const transferLimits = {
 	minCents: 1000,
-	dailyCents: 2500000,
+	maxCents: 10000000, // $100,000 per transfer
+	dailyCents: 25000000, // $250,000 daily
 	internationalFeeCents: 2500
 } as const;
 

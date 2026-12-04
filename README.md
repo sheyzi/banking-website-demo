@@ -260,7 +260,7 @@ Admin:
 - `bun run seed:user` seeds the member with salary, rent, groceries, utilities, transport, savings transfers, dining, and subscriptions. The seeded balance ends at $24,860.42. Other accounts start at $0.
 - The deposit page is a two-step wizard: choose a method and amount, then complete the payment and upload proof.
 - Methods: Bank Transfer, USDT on TRC20, and Bitcoin.
-- Limits: $10 minimum, $10,000 per deposit, $25,000 daily. Pending deposits count toward the daily limit.
+- Limits: $10 minimum. Unverified members can deposit up to $10,000 per deposit and $25,000 daily; verified members can deposit up to $100,000 per deposit and $250,000 daily. Pending deposits count toward the daily limit.
 - BMU charges no deposit fee. Crypto network fees are paid by the sender.
 - Payment proof is required for every method. Files are stored in the private `deposit-proofs` Supabase Storage bucket, and the path and file name are saved on the transaction.
 - Deposits stay pending until an admin approves or rejects them in `/admin/deposits`. Rejected deposits show the admin review note on the member transaction.
@@ -305,7 +305,7 @@ select public.review_kyc(
 - Transfers use a preview step, then an inline pending receipt.
 - Both local and international transfers stay pending. The amount and fee are held from the available balance until approved.
 - Transfers require an approved identity verification. Unverified members see the KYC popup and locked form.
-- Local transfers are free. International wires cost $25. Both share a $25,000 daily limit, including fees and pending transfers.
+- Local transfers are free. International wires cost $25. Both share a $250,000 daily limit, including fees and pending transfers, with a $100,000 cap per transfer.
 - Every transfer requires the six-digit transaction PIN and uses the existing failed-attempt lockout.
 - The ledger stores a beneficiary snapshot with the account last four. Saved beneficiaries keep the full details in a member-only table with row-level security.
 - The local and international pages share Quick Transfer. The dashboard Quick Transfer panel shows up to three saved beneficiaries and links into the prefilled form.

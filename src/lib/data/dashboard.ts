@@ -1,10 +1,5 @@
 import type { IconName } from '#lib/components/ui/icon-types';
 
-export const dashboardStats = {
-	dailyDepositLimit: 25000,
-	dailyTransferLimit: 25000
-};
-
 export type QuickActionPath =
 	'dashboard/transfers' | 'dashboard/deposit' | 'dashboard/transactions' | 'dashboard/settings';
 

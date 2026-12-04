@@ -49,6 +49,7 @@
 				profile={data.profile}
 				summary={data.summary}
 				remainingCents={data.remainingCents}
+				limits={data.limits}
 				bank={data.bank}
 				wallets={data.wallets}
 				onreceipt={showReceipt}
